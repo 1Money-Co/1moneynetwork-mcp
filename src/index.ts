@@ -15,12 +15,19 @@
  * limitations under the License.
  */
 
+import { createRequire } from "node:module";
+
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 import { loadConfig } from "./config.js";
 import { ProtocolClient } from "./client.js";
 import { registerTools } from "./tools/register.js";
+
+// A JSON import would pull package.json under rootDir; require resolves it at run time from src/ or dist/.
+const { version: PACKAGE_VERSION } = createRequire(import.meta.url)("../package.json") as {
+  version: string;
+};
 
 /**
  * Entry point for the stdio MCP server.
@@ -31,7 +38,7 @@ const main = async () => {
 
   const server = new McpServer({
     name: "1moneynetwork-mcp",
-    version: "0.1.0"
+    version: PACKAGE_VERSION
   });
 
   registerTools(server, client);
